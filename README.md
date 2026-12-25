@@ -1,9 +1,5 @@
 ### EX4 Implementation of Cluster and Visitor Segmentation for Navigation patterns
 ### DATE: 
----
-### Name: Haarish V
-### Register No: 212223230067
----
 ### AIM: To implement Cluster and Visitor Segmentation for Navigation patterns in Python.
 ### Description:
 <div align= "justify">Cluster visitor segmentation refers to the process of grouping or categorizing visitors to a website, 
@@ -18,108 +14,64 @@
 4) Visualize the result using matplotlib.
 
 ### Program:
-```
+```python
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
 
-# Read CSV file
 df = pd.read_csv("clustervisitor.csv")
 
-# Select Age feature
-X = df["Age"].tolist()
+X = df[['Age']]
 
-# Number of clusters
-k = 3
+kmeans = KMeans(n_clusters=3, random_state=42)
 
-# ==========================
-# PART – 1: Choose initial centroids (first k values)
-# ==========================
-centroids = X[:k]
+df['Cluster'] = kmeans.fit_predict(X)
 
-# Iteration loop for K-Means convergence
-for _ in range(100):  # Maximum iterations to ensure convergence
-    # ==========================
-    # PART – 2: Assign each data point to the nearest centroid
-    # ==========================
-    clusters = [[] for _ in range(k)]
-    cluster_indices = [[] for _ in range(k)]
-    
-    for idx, x in enumerate(X):
-        # Find the index of the closest centroid
-        distances = [abs(x - c) for c in centroids]
-        closest_centroid_idx = distances.index(min(distances))
-        clusters[closest_centroid_idx].append(x)
-        cluster_indices[closest_centroid_idx].append(idx)
+print(df)
 
-    # ==========================
-    # PART – 3: Calculate new centroids
-    # ==========================
-    new_centroids = []
-    for i in range(k):
-        if clusters[i]:
-            new_centroids.append(sum(clusters[i]) / len(clusters[i]))
-        else:
-        # Keep old centroid if a cluster becomes empty
-            new_centroids.append(centroids[i])
-            
-    # Check for convergence (if centroids stop changing)
-    if new_centroids == centroids:
-        break
-    centroids = new_centroids
+for i in range(3):
+    print(f"\nCluster {i}")
+    print(df[df['Cluster'] == i])
 
-# Assign final labels to the dataframe for visualization/output
-df["Cluster"] = 0
-for i, indices in enumerate(cluster_indices):
-    for idx in indices:
-        df.loc[idx, "Cluster"] = i
-
-# ==========================
-# PART – 4: Display cluster-wise output
-# ==========================
-print("Cluster-wise Output:")
-for i in range(k):
-    print(f"Cluster {i} (Centroid: {centroids[i]:.2f}):")
-    print(clusters[i])
-    print("-" * 40)
 
 ```
 ### Output:
+<img width="470" height="552" alt="image" src="https://github.com/user-attachments/assets/a549f5e2-cb70-46c6-bed6-73a6716edb06" />
 
-<img width="590" height="221" alt="Screenshot 2026-08-04 110032" src="https://github.com/user-attachments/assets/47c38599-06b4-4d0d-b102-c3b271a3d799" />
+
+<img width="446" height="675" alt="image" src="https://github.com/user-attachments/assets/a122fd72-9c40-4714-81ed-1ff3ff020278" />
 
 ### Visualization:
-```
-colors = ['red', 'green', 'blue']
-plt.figure(figsize=(10, 6))
+```python
+import matplotlib.pyplot as plt
 
-for i in range(k):
-    cluster_data = [X[idx] for idx in cluster_indices[i]]
-    y_vals = [i] * len(cluster_data)
-    
-    # Plot the scatter points
-    plt.scatter(cluster_data, y_vals, color=colors[i], label=f'Cluster {i}', s=100)
-    
-    # Display the age value near each plotted point
-    for x, y in zip(cluster_data, y_vals):
-        plt.text(x, y + 0.08, str(x), fontsize=9, ha='center', va='bottom', fontweight='bold', color=colors[i])
+plt.figure(figsize=(8,5))
 
-# Plot final centroids
-plt.scatter(centroids, range(k), color='black', marker='X', s=200, label='Centroids', zorder=5)
-for i, c in enumerate(centroids):
-    plt.text(c, i - 0.15, f"C{i}: {c:.1f}", fontsize=10, ha='center', va='top', fontweight='bold', color='black')
+for i in range(3):
+    cluster = df[df['Cluster'] == i]
+    plt.scatter(cluster['Age'], cluster['Cluster'], label=f'Cluster {i}')
+
+plt.scatter(
+    kmeans.cluster_centers_,
+    range(3),
+    color='red',
+    marker='X',
+    s=200,
+    label='Centroids'
+)
 
 plt.xlabel("Age")
-plt.ylabel("Cluster ID")
-plt.title("Visitor Segmentation using K-Means (with Age Values)")
-plt.yticks(range(k))
+plt.ylabel("Cluster")
+plt.title("Visitor Segmentation using K-Means")
 plt.legend()
-plt.grid(True, axis='x', linestyle='--', alpha=0.7)
-plt.tight_layout()
+plt.grid(True)
 plt.show()
+
+
 ```
 ### Output:
+<img width="822" height="480" alt="image" src="https://github.com/user-attachments/assets/cf04998a-f8b5-47d6-8e80-39e858a62962" />
 
-<img width="529" height="317" alt="Screenshot 2026-08-04 111526" src="https://github.com/user-attachments/assets/34ca31ab-f11d-42b3-bde2-eed8f4b2ce57" />
 
 ### Result:
-Thus, Cluster and Visitor Segmentation for Navigation Patterns was successfully implemented in Python, and the visitor distribution across different age groups was visualized successfully using a bar chart.
+Thus, the K-Means clustering algorithm was successfully implemented, and the visitors were grouped into different clusters and visualized using a scatter plot.
